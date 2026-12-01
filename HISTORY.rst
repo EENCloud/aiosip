@@ -3,7 +3,7 @@
 History
 -------
 
-0.2.7 (2026-12-01)
+1.0.0 (2026-12-01)
 ------------------
 
 * Python 3.14 support: ``Application`` no longer creates an ``aiodns.DNSResolver``
