@@ -6,6 +6,8 @@ History
 1.0.0 (2026-12-01)
 ------------------
 
+* ``aiosip.__version__`` is now ``1.0.0`` (was ``0.1.0``). It is part of the default
+  SIP ``User-Agent`` header, which becomes ``Python/x.y.z aiosip/1.0.0``.
 * Python 3.14 support: ``Application`` no longer creates an ``aiodns.DNSResolver``
   as a default argument at import time (raised ``RuntimeError: There is no current
   event loop`` on 3.14). A resolver bound to the app's loop is created per instance.
