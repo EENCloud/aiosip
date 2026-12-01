@@ -1,7 +1,8 @@
 import aiosip
 import pytest
-import asyncio
 import itertools
+
+from aiosip.pytest_plugin import loop_context
 
 pytest_plugins = ['aiosip.pytest_plugin']
 
@@ -14,7 +15,7 @@ class TestServer:
         self._loop = loop
 
     async def start_server(self, protocol, *, loop=None):
-        self.handler = self.app.run(
+        self.handler = await self.app.run(
             protocol=protocol,
             local_addr=(self.sip_config['server_host'], self.sip_config['server_port'])
         )
@@ -53,13 +54,13 @@ def protocol(request):
     pytest.fail('Test requested unknown protocol: {}'.format(request.param))
 
 
-@pytest.yield_fixture
+@pytest.fixture
 def test_server(protocol, loop):
     servers = []
 
     async def go(handler, **kwargs):
         server = TestServer(handler)
-        yield await server.start_server(protocol, loop=loop, **kwargs)
+        await server.start_server(protocol, loop=loop, **kwargs)
         servers.append(server)
         return server
 
@@ -67,18 +68,18 @@ def test_server(protocol, loop):
 
     async def finalize():
         while servers:
-            yield await servers.pop().close()
+            await servers.pop().close()
 
     loop.run_until_complete(finalize())
 
 
-@pytest.yield_fixture
+@pytest.fixture
 def test_proxy(protocol, loop):
     servers = []
 
     async def go(handler, **kwargs):
         server = TestProxy(handler)
-        yield await server.start_server(protocol, loop=loop, **kwargs)
+        await server.start_server(protocol, loop=loop, **kwargs)
         servers.append(server)
         return server
 
@@ -86,7 +87,7 @@ def test_proxy(protocol, loop):
 
     async def finalize():
         while servers:
-            yield await servers.pop().close()
+            await servers.pop().close()
 
     loop.run_until_complete(finalize())
 
@@ -110,8 +111,9 @@ def to_details(request):
 
 
 @pytest.fixture
-def loop(event_loop):
-    return event_loop
+def loop(request):
+    with loop_context(fast=request.config.getoption('--fast')) as _loop:
+        yield _loop
 
 
 @pytest.fixture(params=itertools.permutations(('client', 'server')))

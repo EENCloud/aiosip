@@ -1,7 +1,7 @@
 import asyncio
 import contextlib
 import gc
-import sys
+import inspect
 
 import pytest
 
@@ -53,11 +53,6 @@ def setup_test_loop(loop_factory=asyncio.new_event_loop):
     """
     loop = loop_factory()
     asyncio.set_event_loop(loop)
-    if sys.platform != "win32":
-        policy = asyncio.get_event_loop_policy()
-        watcher = asyncio.SafeChildWatcher()
-        watcher.attach_loop(loop)
-        policy.set_child_watcher(watcher)
     return loop
 
 
@@ -107,13 +102,13 @@ def pytest_configure(config):
 
 def pytest_pycollect_makeitem(collector, name, obj):
     """Fix pytest collecting for coroutines."""
-    if collector.funcnamefilter(name) and asyncio.iscoroutinefunction(obj):
+    if collector.funcnamefilter(name) and inspect.iscoroutinefunction(obj):
         return list(collector._genfunctions(name, obj))
 
 
 def pytest_pyfunc_call(pyfuncitem):
     """Run coroutines in an event loop instead of a normal function call."""
-    if asyncio.iscoroutinefunction(pyfuncitem.function):
+    if inspect.iscoroutinefunction(pyfuncitem.function):
         testargs = {arg: pyfuncitem.funcargs[arg]
                     for arg in pyfuncitem._fixtureinfo.argnames}
 

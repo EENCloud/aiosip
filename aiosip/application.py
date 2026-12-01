@@ -3,6 +3,7 @@ Same structure as aiohttp.web.Application
 """
 import sys
 import asyncio
+import inspect
 import logging
 import aiodns
 from contextlib import suppress
@@ -39,7 +40,7 @@ class Application(MutableMapping):
                  defaults=None,
                  debug=False,
                  dialplan=BaseDialplan(),
-                 dns_resolver=aiodns.DNSResolver()
+                 dns_resolver=None
                  ):
 
         if loop is None:
@@ -51,6 +52,11 @@ class Application(MutableMapping):
             self.defaults = DEFAULTS
 
         self.debug = debug
+        # Create the resolver per instance, bound to the app's loop. A default
+        # argument would be evaluated at import time, when no event loop exists
+        # (RuntimeError on Python 3.14).
+        if dns_resolver is None:
+            dns_resolver = aiodns.DNSResolver(loop=loop)
         self.dns = dns_resolver
         self._finish_callbacks = []
         self._state = {}
@@ -192,7 +198,7 @@ class Application(MutableMapping):
                 remote_addr=peer.peer_addr
             )
 
-            if not route or not asyncio.iscoroutinefunction(route):
+            if not route or not inspect.iscoroutinefunction(route):
                 await reply(msg, status_code=501)
                 return
 
