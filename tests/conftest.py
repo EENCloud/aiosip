@@ -22,7 +22,9 @@ class TestServer:
         return self.handler
 
     async def close(self):
-        pass
+        # Release the listening port even when the test failed before
+        # closing the app, so later tests can bind to it.
+        await self.app.close()
 
     @property
     def sip_config(self):
