@@ -25,7 +25,7 @@ test_requirements = [
 
 setup(
     name='aiosip',
-    version='0.2.4',
+    version='1.0.0',
     description='SIP support for AsyncIO',
     long_description=readme + '\n\n' + history,
     author='Ludovic Gasc (GMLudo)',
@@ -38,6 +38,7 @@ setup(
                  'aiosip'},
     include_package_data=True,
     install_requires=requirements,
+    python_requires='>=3.8',
     license="Apache 2",
     zip_safe=False,
     keywords=['asyncio', 'sip', 'telephony'],
@@ -48,7 +49,9 @@ setup(
         'License :: OSI Approved :: Apache Software License',
         'Natural Language :: English',
         'Programming Language :: Python :: 3',
-        'Programming Language :: Python :: 3.6',
+        'Programming Language :: Python :: 3.12',
+        'Programming Language :: Python :: 3.13',
+        'Programming Language :: Python :: 3.14',
         'Topic :: Communications',
         'Topic :: Communications :: Internet Phone',
         'Topic :: Communications :: Telephony',

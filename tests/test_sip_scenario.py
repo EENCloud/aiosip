@@ -195,12 +195,14 @@ async def test_invite(test_server, protocol, loop, from_details, to_details, clo
         to_details=aiosip.Contact.from_header(to_details),
     )
 
+    # wait_for_terminate() yields every queued message, so send BYE only after
+    # it ends; otherwise the 200 OK for the BYE is yielded too.
     responses = list()
     async for msg in call.wait_for_terminate():
         responses.append(msg.status_code)
-        if msg.status_code == 200:
-            await asyncio.sleep(0.1)
-            await call.close()
+
+    await asyncio.sleep(0.1)
+    await call.close()
 
     await call_established
     await call_disconnected
